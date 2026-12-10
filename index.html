@@ -93,6 +93,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (max-width:820px){.cat-panel{grid-template-columns:1fr;gap:20px;padding:20px;border-radius:16px}}
 @media (max-width:520px){.cat-item{grid-template-columns:88px minmax(0,1fr);padding:8px}.cat-item img{width:88px;height:60px}.cat-item .go{display:none}}
 
+.roles{margin-bottom:14px}
+.role-note{color:var(--soft);margin:0 0 36px;max-width:60ch;min-height:1.7em}
 /* Project cards */
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 28px}
 @media (max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -234,9 +236,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
       <section class="sec" id="du-an">
         <div class="sec-head">
-          <div><span class="label">Dự án nổi bật</span><h2>Những sự kiện <em>đã ghi lại</em></h2></div>
-          <p>Mỗi dự án là một bộ ảnh riêng, từ concert trường đại học, fashion show đến sự kiện doanh nghiệp và nội dung thương hiệu.</p>
+          <div><span class="label">Dự án nổi bật</span><h2>Theo <em>vai trò</em></h2></div>
+          <p>Chọn vai trò để xem dự án: cầm trịch hình ảnh với vai trò DOP, chụp ảnh, hoặc quay và dựng video.</p>
         </div>
+        <div class="cats roles" id="roles" role="tablist" aria-label="Vai trò"></div>
+        <p class="role-note" id="roleNote"></p>
         <div class="cards" id="cards"></div>
       </section>
 
@@ -429,7 +433,13 @@ $("#cats").addEventListener("keydown",ev=>{
 });
 renderCats();
 
-$("#cards").innerHTML = EVENTS.map(e=>{
+const ROLES=[
+ {id:"dop", name:"DOP", text:"Director of Photography: chịu trách nhiệm hình ảnh tổng thể của dự án, dẫn dắt ekip chụp và quay.", items:["hai-muoi-khong-phai","the-verse"]},
+ {id:"chup", name:"Chụp ảnh", text:"Các bộ ảnh mình trực tiếp chụp: concert, fashion show, sự kiện doanh nghiệp, thể thao, F&B và tiệc riêng.", items:["welcome-day","the-next","viet-thuong-showroom","local-pride","golf","genbella","netiq","cau-long","nha-cua-bo","sinh-nhat"]},
+ {id:"quay", name:"Quay video", text:"Các dự án mình quay và dựng video recap, video không gian thương hiệu.", items:["the-next","viet-thuong-showroom"]}
+];
+let roleCur=ROLES[0].id;
+function cardHTML(e){
   const p=(e.coverImg||PHOTOS[e.key][e.cover||0]);
   return `<a class="card" href="#${e.id}">
     <div class="img"><img src="${p[0]}" width="${p[1]}" height="${p[2]}" alt="${esc(e.title)}" loading="lazy" decoding="async"><span class="label count">${pad(PHOTOS[e.key].length)} ảnh</span></div>
@@ -437,7 +447,21 @@ $("#cards").innerHTML = EVENTS.map(e=>{
     <dl><dt class="label">Khách hàng</dt><dd>${esc(e.client)}</dd><dt class="label">Hạng mục</dt><dd>${esc(e.type)}</dd></dl>
     <span class="btn">Xem dự án <span aria-hidden="true">→</span></span>
   </a>`;
-}).join("");
+}
+function renderRoles(){
+  $("#roles").innerHTML=ROLES.map(r=>`<button role="tab" id="role-${r.id}" data-role="${r.id}" aria-selected="${r.id===roleCur}" aria-controls="cards"><span class="n">${esc(r.name)}</span><span class="c">${pad(r.items.length)}</span></button>`).join("");
+  const r=ROLES.find(x=>x.id===roleCur);
+  $("#roleNote").textContent=r.text;
+  $("#cards").setAttribute("role","tabpanel"); $("#cards").setAttribute("aria-labelledby","role-"+r.id);
+  $("#cards").innerHTML=r.items.map(id=>cardHTML(EVENTS.find(x=>x.id===id))).join("");
+}
+$("#roles").addEventListener("click",ev=>{const b=ev.target.closest("[data-role]"); if(!b) return; roleCur=b.dataset.role; renderRoles();});
+$("#roles").addEventListener("keydown",ev=>{
+  if(ev.key!=="ArrowRight"&&ev.key!=="ArrowLeft") return;
+  const i=ROLES.findIndex(r=>r.id===roleCur), n=(i+(ev.key==="ArrowRight"?1:-1)+ROLES.length)%ROLES.length;
+  roleCur=ROLES[n].id; renderRoles(); document.getElementById("role-"+roleCur).focus();
+});
+renderRoles();
 
 const tile=c=>`<div class="logo-tile" title="${esc(c.name)}">${c.text?`<b class="wm">${esc(c.text)}</b>`:c.logo?`<img src="${esc(c.logo)}" alt="${esc(c.name)}">`:`<span>${esc(c.name)}</span>`}</div>`;
 const half=Math.ceil(CLIENTS.length/2);
