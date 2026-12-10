@@ -44,6 +44,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .hero h1 em{color:var(--accent)}
 .hero p{margin:0;color:var(--soft);max-width:46ch}
 .facts{display:flex;gap:28px;margin-top:22px;flex-wrap:wrap}
+.credits{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.credits ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}
+.credits li{font-family:var(--serif);font-size:22px;line-height:1.3;color:var(--ink)}
+.credits li::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin:0 10px 4px 0}
 .facts b{display:block;font-family:var(--serif);font-weight:300;font-size:34px;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
 @media (max-width:820px){.hero{grid-template-columns:1fr;padding-block:48px 32px;gap:24px}}
 
@@ -212,6 +216,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <div><b>50+</b><span class="label">dự án</span></div>
             <div><b>30+</b><span class="label">brand &amp; agency</span></div>
           </div>
+          <div class="credits"><span class="label">Director of Photography</span><ul><li>Hai Mươi Không Phai</li><li>The Verse 2026</li></ul></div>
         </div>
       </section>
 
@@ -249,6 +254,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
             <span class="label">Giới thiệu</span>
             <h2>Người đứng sau <em>ống kính</em></h2>
             <p>Bạn có thể gọi mình là Media Executive hay Producer, nhưng việc mình làm nhiều nhất vẫn là kể chuyện bằng hình ảnh. Bốn năm qua mình làm photographer, videographer, editor và quản lý dự án, nên có thể theo một sản phẩm từ ý tưởng thô đến bản dựng cuối.</p>
+            <p>Mình là Director of Photography (DOP) cho <em>Hai Mươi Không Phai</em> và <em>The Verse 2026</em>.</p>
             <p>Mình tin hình đẹp đến từ sự cân bằng giữa sáng tạo và yêu cầu thương mại. Dù đang điều phối một sự kiện lớn hay tự cầm máy, mình luôn làm hết sức để người xem có trải nghiệm tốt nhất.</p>
             <div class="chips"><span>Photography</span><span>Videography</span><span>Live production</span><span>Post production</span><span>Photoshop</span><span>Lightroom</span><span>Premiere Pro</span><span>CapCut</span></div>
             <div style="margin-top:28px"><a class="btn solid" href="#lien-he">Đặt lịch chụp &amp; quay</a></div>
