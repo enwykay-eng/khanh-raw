@@ -26,7 +26,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--black);color:var(--bone);font:300 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}
@@ -134,17 +134,19 @@ a{color:inherit}
 
 /* Project rows */
 .role-note{margin:clamp(36px,4vw,56px) 0 18px;color:var(--smoke);max-width:60ch}
-.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.rows a{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,.7fr) 70px;gap:clamp(16px,2.5vw,36px);align-items:center;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:background .25s,padding .25s}
-.rows img{width:200px;aspect-ratio:3/2;object-fit:cover;filter:grayscale(.35);transition:filter .3s}
-.rows h3{margin:0;font-weight:800;font-size:clamp(24px,2.8vw,40px);line-height:1.05;letter-spacing:-.03em}
-.rows .who{color:var(--smoke);font-size:15px}
-.rows .who b{display:block;color:var(--bone);font-weight:500}
-.rows .yr{text-align:right;font-variant-numeric:tabular-nums;color:var(--smoke);font-size:15px}
-.rows a:hover{background:linear-gradient(90deg,transparent,rgba(200,22,29,.16) 30%,transparent);padding-inline:14px}
-.rows a:hover img{filter:none}
-.rows a:hover h3{color:#fff}
-@media (max-width:760px){.rows a{grid-template-columns:110px minmax(0,1fr)}.rows img{width:110px}.rows .yr{display:none}.rows .who{grid-column:2}}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.2vw,30px) clamp(12px,1.6vw,22px);min-height:200px}
+.print{display:block;text-decoration:none;will-change:transform}
+.print .im{position:relative;background:var(--bone);padding:7px 7px 7px;box-shadow:0 14px 30px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.print .im img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.print .im span{position:absolute;right:14px;bottom:14px;background:var(--red);color:#fff;font-weight:700;font-size:11px;padding:2px 7px}
+.print:nth-child(odd) .im{transform:rotate(-1.2deg)}
+.print:nth-child(even) .im{transform:rotate(1deg)}
+.print:hover .im,.print:focus-visible .im{transform:rotate(0) translateY(-6px) scale(1.02)}
+.print h3{margin:14px 0 2px;font-weight:800;font-size:clamp(17px,1.5vw,21px);line-height:1.2;letter-spacing:-.02em}
+.print p{margin:0;color:var(--smoke);font-size:14px;line-height:1.45}
+.print:hover h3{color:var(--red)}
+@media (max-width:1000px){.pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:700px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.print .im{padding:4px}.print p{font-size:12px}}
 
 /* Spotlight */
 .spot{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start}
@@ -186,11 +188,12 @@ a{color:inherit}
 .stats span{color:var(--smoke);font-size:15px}
 @media (max-width:820px){.about{grid-template-columns:1fr}}
 
-/* Clients on red */
-.clients{margin-top:clamp(90px,11vw,160px);background:var(--red);color:#fff;padding-block:clamp(70px,8vw,110px)}
-.clients .head p{color:rgba(255,255,255,.85)}
-.clients .head .deco{color:var(--black)}
-.logos{display:grid;gap:16px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+/* Khách hàng: như bản v1 */
+.clients{padding-block:clamp(90px,10vw,140px) clamp(70px,8vw,110px);text-align:center;border-top:1px solid var(--line);margin-top:clamp(90px,11vw,160px)}
+.clients .lbl1{font-size:13px;font-weight:600;color:var(--smoke);letter-spacing:.04em}
+.clients h2{margin:10px 0 0;font-weight:800;font-size:clamp(30px,3.6vw,48px);letter-spacing:-.03em;line-height:1.1}
+.clients .rule{width:56px;height:2px;background:var(--red);margin:24px auto 46px}
+.logos{display:grid;gap:18px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 .lane{display:flex;width:max-content;animation:slide 60s linear infinite}
 .lane.rev{animation-direction:reverse}
 .logos:hover .lane{animation-play-state:paused}
@@ -301,7 +304,7 @@ a{color:inherit}
       </div>
       <div class="cards" id="cards" role="tablist" aria-label="Vai trò"></div>
       <p class="role-note" id="roleNote"></p>
-      <ul class="rows" id="rows" role="tabpanel"></ul>
+      <div class="pgrid" id="rows" role="tabpanel"></div>
     </div>
   </section>
 
@@ -353,11 +356,10 @@ a{color:inherit}
 
   <section class="clients" aria-labelledby="kh">
     <div class="wrap">
-      <div class="head">
-        <h2 id="kh"><span class="deco script" aria-hidden="true">Clients</span>Đã đồng hành</h2>
-        <p>Trường đại học, agency sự kiện, thương hiệu F&amp;B và những sân khấu mình đã đứng sau ống kính.</p>
-      </div>
-      </div>
+      <span class="lbl1">Đã đồng hành</span>
+      <h2 id="kh">Khách hàng &amp; đối tác</h2>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
     <div class="logos" id="logos"></div>
   </section>
 </div>
@@ -508,16 +510,26 @@ function renderRoles(){
   $("#roleNote").textContent=r.text;
   $("#rows").setAttribute("aria-labelledby","role-"+r.id);
   $("#rows").innerHTML=r.items.map(id=>{const e=ev(id),p=cover(e);
-    return `<li><a href="#${e.id}"><img src="${p[0]}" alt="" loading="lazy" decoding="async"><h3>${esc(e.title)}</h3><span class="who"><b>${esc(e.client)}</b>${esc(e.type)}</span><span class="yr">${esc(e.year||"")}</span></a></li>`;}).join("");
+    return `<a class="print" href="#${e.id}"><div class="im"><img src="${p[0]}" alt="" loading="lazy" decoding="async"><span>${pad(PHOTOS[e.key].length)} ảnh</span></div><h3>${esc(e.title)}</h3><p>${esc(e.client)}</p></a>`;}).join("");
 }
 /* Rê chuột vào thẻ: ảnh trong ô xem trước tự lật như đang xem lại trên máy */
 function play(b){stop();const r=ROLES.find(x=>x.id===b.dataset.role),img=b.querySelector(".win img"),c=b.querySelector(".win .c");let i=0;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   spin={b,img,c,r,id:setInterval(()=>{i=(i+1)%r.thumbs.length;img.src=r.thumbs[i];c.textContent=pad(i+1)+"/"+pad(r.thumbs.length);},650)};}
 function stop(){if(!spin)return;clearInterval(spin.id);spin.img.src=spin.r.thumbs[0];spin.c.textContent="01/"+pad(spin.r.thumbs.length);spin=null;}
 $("#cards").addEventListener("pointerover",x=>{const b=x.target.closest(".sdb");if(b&&(!spin||spin.b!==b))play(b);});
 $("#cards").addEventListener("pointerleave",stop);
-$("#cards").addEventListener("click",x=>{const b=x.target.closest("[data-role]");if(!b)return;stop();roleCur=b.dataset.role;renderRoles();document.getElementById("role-"+roleCur).focus({preventScroll:true});});
+$("#cards").addEventListener("click",x=>{const b=x.target.closest("[data-role]");if(!b)return;stop();roleCur=b.dataset.role;renderRoles();const nb=document.getElementById("role-"+roleCur);nb.focus({preventScroll:true});burst(nb);});
+/* Bấm thẻ nhớ: các dự án bung ra từ thẻ rồi xếp vào lưới */
+function burst(from){
+  const fr=from.querySelector(".win").getBoundingClientRect(),cx=fr.left+fr.width/2,cy=fr.top+fr.height/2;
+  const tiles=[...document.querySelectorAll("#rows .print")];
+  const g=$("#rows").getBoundingClientRect();
+  if(g.top>innerHeight*.75)window.scrollBy({top:g.top-innerHeight*.45,behavior:"smooth"});
+  tiles.forEach((el,i)=>{const r=el.getBoundingClientRect(),dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2),s=i%2?1:-1;
+    el.animate([{transform:`translate(${dx}px,${dy}px) scale(.18) rotate(${s*(10+i*4)}deg)`,opacity:0},
+                {transform:`translate(${dx*.08}px,${dy*.08}px) scale(1.05) rotate(${-s*3}deg)`,opacity:1,offset:.72},
+                {transform:"none",opacity:1}],{duration:760,delay:i*65,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});});
+}
 $("#cards").addEventListener("keydown",x=>{if(x.key!=="ArrowRight"&&x.key!=="ArrowLeft")return;const i=ROLES.findIndex(r=>r.id===roleCur);roleCur=ROLES[(i+(x.key==="ArrowRight"?1:-1)+ROLES.length)%ROLES.length].id;renderRoles();document.getElementById("role-"+roleCur).focus();});
 renderRoles();
 /* tải trước ảnh xem trước */
