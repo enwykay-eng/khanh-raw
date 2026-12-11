@@ -64,10 +64,11 @@ a{color:inherit}
 @keyframes draw{to{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.ribbon .draw{stroke-dashoffset:0}}
 .hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,.85fr);gap:clamp(24px,4vw,64px);align-items:end;width:100%}
-.name{margin:0;font-weight:900;text-transform:uppercase;font-size:clamp(60px,11.6vw,196px);line-height:1;letter-spacing:-.05em;position:relative}
+.name{margin:0;font-weight:900;text-transform:uppercase;font-size:clamp(54px,10vw,170px);line-height:1.14;letter-spacing:-.045em;position:relative;width:max-content;max-width:100%}
 .name span{display:block}
-.name span+span{margin-top:.02em}
-.name .raw{position:absolute;right:-4%;bottom:-.5em;font-family:var(--script);font-weight:400;text-transform:none;letter-spacing:0;font-size:1.05em;color:var(--red);transform:rotate(-8deg);-webkit-text-stroke:3px #000;paint-order:stroke fill}
+.name span+span{margin-top:.04em}
+@media (max-width:600px){.name .raw{font-size:1.15em!important;margin-top:-.3em!important}}
+.name .raw{display:block;text-align:right;margin:-.18em -.1em 0 0;font-family:var(--script);font-weight:400;text-transform:none;letter-spacing:0;font-size:.82em;line-height:.9;color:var(--bone);transform:rotate(-6deg);transform-origin:right center;-webkit-text-stroke:3px #000;paint-order:stroke fill}
 .lede{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end;margin-top:clamp(64px,8vw,110px)}
 .lede p{margin:0;font-size:clamp(17px,1.5vw,21px);max-width:40ch;font-weight:400}
 .lede p b{font-weight:700}
@@ -76,15 +77,12 @@ a{color:inherit}
 .portrait .blk{position:absolute;left:0;right:0;bottom:0;height:72%;background:var(--red)}
 .portrait .blk::after{content:"";position:absolute;inset:14% 14% -1px 14%;background:var(--oxblood)}
 .portrait img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:100%;width:auto;max-width:none;filter:contrast(1.04)}
-.ver{position:absolute;right:0;top:0;font-size:13px;color:var(--smoke);text-align:right;line-height:1.4}
-.ver b{display:block;font-family:var(--script);font-weight:400;font-size:38px;color:var(--bone);line-height:1}
 @media (max-width:900px){
   .hero{padding-top:96px}
   .hero-grid{grid-template-columns:1fr}
   .portrait{order:-1;max-height:none;width:min(78%,360px);margin:0 auto -10px;aspect-ratio:4/5}
   .lede{grid-template-columns:1fr}
   .ctas{justify-content:flex-start}
-  .ver{display:none}
 }
 
 
@@ -302,8 +300,7 @@ a{color:inherit}
         </div>
         <div class="portrait">
           <div class="blk"></div>
-          <img src="img/khanh-cut.webp" width="692" height="1200" alt="Chân dung Khánh Nguyễn">
-          <div class="ver">Media portfolio<b>Ver. 2026</b></div>
+          <img src="img/khanh-cut.webp?v=2" width="692" height="1200" alt="Chân dung Khánh Nguyễn">
         </div>
       </div>
     </div>
