@@ -251,6 +251,7 @@ a{color:inherit}
 .p-head p{margin:20px 0 0;color:#d9d2ca;max-width:56ch}
 .vbox{position:relative;aspect-ratio:16/9;background:#140a0a;margin-bottom:12px}
 .vbox video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.vbox.tall{aspect-ratio:9/16;width:min(100%,420px);margin:0 auto 16px}
 .gallery{columns:3 280px;column-gap:10px}
 .gallery .ph{display:block;width:100%;margin:0 0 10px;break-inside:avoid}
 .gallery .ph img{height:auto}
@@ -471,8 +472,8 @@ const EVENTS = [
   text:"Concert bùng nổ quy tụ nhiều nghệ sĩ hàng đầu và hàng nghìn khán giả. Nhiệm vụ là bắt trọn năng lượng sân khấu, ánh sáng và cảm xúc đám đông thành những khung hình tự kể chuyện.", video:{mp4:"",link:""}},
  {id:"jin", key:"jin", cover:20, title:"JÌN Event & Brunch", client:"JÌN Event & Brunch · Lynk The Vibes", type:"F&B · Không gian thương hiệu", role:"Photography", place:"22B Nguyễn Thị Diệu, Quận 3, TP.HCM", year:"2026",
   text:"Bộ ảnh không gian cho JÌN Event & Brunch và Lynk Lounge: quầy bar, khu brunch, góc lounge, mặt tiền 22B và trang trí Giáng sinh. Giữ đúng ánh vàng ấm của quán để hình ảnh dùng được cho mạng xã hội và nhận diện thương hiệu.", video:{mp4:"",link:""}},
- {id:"beacon", key:"beacon", cover:3, title:"Beacon Coffee Gò Đen", client:"Beacon Coffee & Bakery", type:"F&B · Không gian thương hiệu", role:"Photography", place:"Khu dân cư Gò Đen, Bến Lức", year:"2026",
-  text:"Bộ ảnh cho quán cà phê và tiệm bánh Beacon: quầy bar với logo ngọn hải đăng, menu, kệ đĩa than, đồ uống và không gian trang trí Giáng sinh, dùng cho fanpage và nhận diện của quán.", video:{mp4:"",link:""}},
+ {id:"beacon", key:"beacon", cover:3, title:"Beacon Coffee Gò Đen", client:"Beacon Coffee & Bakery", type:"F&B · Ảnh & video", role:"Photography, Videography", place:"Khu dân cư Gò Đen, Bến Lức", year:"2026",
+  text:"Bộ ảnh cho quán cà phê và tiệm bánh Beacon: quầy bar với logo ngọn hải đăng, menu, kệ đĩa than, đồ uống và không gian trang trí Giáng sinh, dùng cho fanpage và nhận diện của quán. Kèm một video dọc giới thiệu quán cho Reels và TikTok.", video:{mp4:"video/beacon.mp4",link:"",vertical:true,poster:"p/beacon-poster.jpg"}},
  {id:"viet-thuong-showroom", key:"vt", title:"Việt Thương Music Showroom", client:"Việt Thương Music", type:"Không gian thương hiệu · Showroom", place:"TP. Hồ Chí Minh", year:"2026",
   text:"Bộ ảnh và video không gian flagship store: mặt tiền, các khu piano, trống, keyboard và guitar, cùng những chi tiết nhận diện Touch to Feel trên từng nhạc cụ.", video:{mp4:"",link:""}},
  {id:"local-pride", key:"sr", title:"SR Celebrating Local Pride 8", client:"Các local brand thời trang", type:"Fashion show", place:"TP. Hồ Chí Minh", year:"",
@@ -511,7 +512,7 @@ const MODES=[{id:"all",name:"ALL",ang:-78},{id:"chup",name:"PHOTO",ang:-28},{id:
 const ROLES=[
  {id:"dop", name:"DOP", text:"Director of Photography: mình cầm trịch hình ảnh của cả dự án và dẫn ekip chụp, quay.", items:["hai-muoi-khong-phai","the-verse"], thumbs:["p/hmkp-cover.jpg","p/verse-cover.jpg","p/hmkp-05.jpg","p/verse-08.jpg","p/hmkp-14.jpg","p/verse-19.jpg"]},
  {id:"chup", name:"Chụp ảnh", text:"Những bộ ảnh mình trực tiếp chụp: concert, fashion show, sự kiện doanh nghiệp, thể thao, F&B và tiệc riêng.", items:["welcome-day","the-next","jin","beacon","viet-thuong-showroom","local-pride","golf","genbella","netiq","cau-long","nha-cua-bo","sinh-nhat"], thumbs:["p/next-03.jpg","p/sr-05.jpg","p/golf-02.jpg","p/wcd-04.jpg","p/gen-01.jpg","p/bo-03.jpg"]},
- {id:"quay", name:"Quay video", text:"Những dự án mình quay và dựng: video recap concert và video không gian thương hiệu.", items:["the-next","viet-thuong-showroom"], thumbs:["p/vt-02.jpg","p/next-14.jpg","p/vt-08.jpg","p/next-21.jpg","p/vt-17.jpg","p/next-08.jpg"]}
+ {id:"quay", name:"Quay video", text:"Những dự án mình quay và dựng: video recap concert và video không gian thương hiệu.", items:["the-next","viet-thuong-showroom","beacon"], thumbs:["p/vt-02.jpg","p/next-14.jpg","p/vt-08.jpg","p/next-21.jpg","p/vt-17.jpg","p/next-08.jpg"]}
 ];
 
 const $=s=>document.querySelector(s);
@@ -619,7 +620,7 @@ function renderProject(e){
   $("#projBody").innerHTML=`<a class="back" href="#du-an">← Tất cả dự án</a>
    <div class="p-head"><div>${roles.length?`<span class="role">${esc(e.role||roles.join(", "))}</span>`:""}<h1>${esc(e.title)}</h1><p>${esc(e.text)}</p></div>
    <dl class="facts">${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>
-   ${e.video&&e.video.mp4?`<div class="vbox"><video controls preload="none" playsinline poster="${cover(e)[0]}"><source src="${esc(e.video.mp4)}" type="video/mp4"></video></div>`:""}
+   ${e.video&&e.video.mp4?`<div class="vbox${e.video.vertical?" tall":""}"><video controls preload="none" playsinline poster="${e.video.poster||cover(e)[0]}"><source src="${esc(e.video.mp4)}" type="video/mp4"></video></div>`:""}
    <div class="gallery">${ph.map((p,j)=>`<button class="ph" data-i="${j}" aria-label="Xem lớn ảnh ${j+1}"><img src="${p[0]}" width="${p[1]}" height="${p[2]}" alt="${esc(e.title)}, ảnh ${j+1}" loading="${j<6?"eager":"lazy"}" decoding="async"></button>`).join("")}</div>
    <nav class="pn" aria-label="Dự án khác"><a href="#${prev.id}"><span>Dự án trước</span><b>${esc(prev.title)}</b></a><a href="#${next.id}"><span>Dự án sau</span><b>${esc(next.title)}</b></a></nav>`;
 }

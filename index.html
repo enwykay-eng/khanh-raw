@@ -51,6 +51,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .vframe{position:relative;width:100%;max-width:100%;aspect-ratio:16/9;background:var(--panel);overflow:hidden;border:1px solid var(--line)}
 .vframe img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;filter:grayscale(.35)}
 .vframe video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.vframe.tall{aspect-ratio:9/16;width:min(100%,420px);margin:0 auto 12px}
 .vframe .over{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;text-decoration:none}
 .vframe .play{width:72px;height:72px;border-radius:50%;border:1px solid rgba(236,231,223,.7);display:grid;place-items:center;margin:0 auto 14px}
 .vframe .play::before{content:"";border-left:15px solid var(--ink);border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:5px}
@@ -368,8 +369,8 @@ const EVENTS = [
   text:"Concert bùng nổ quy tụ nhiều nghệ sĩ hàng đầu và hàng nghìn khán giả. Nhiệm vụ là bắt trọn năng lượng sân khấu, ánh sáng và cảm xúc đám đông thành những khung hình tự kể chuyện.", video:{mp4:"",link:""}},
  {id:"jin", key:"jin", cover:20, title:"JÌN Event & Brunch", client:"JÌN Event & Brunch · Lynk The Vibes", type:"F&B · Không gian thương hiệu", role:"Photography", place:"22B Nguyễn Thị Diệu, Quận 3, TP.HCM", year:"2026",
   text:"Bộ ảnh không gian cho JÌN Event & Brunch và Lynk Lounge: quầy bar, khu brunch, góc lounge, mặt tiền 22B và trang trí Giáng sinh. Giữ đúng ánh vàng ấm của quán để hình ảnh dùng được cho mạng xã hội và nhận diện thương hiệu.", video:{mp4:"",link:""}},
- {id:"beacon", key:"beacon", cover:3, title:"Beacon Coffee Gò Đen", client:"Beacon Coffee & Bakery", type:"F&B · Không gian thương hiệu", role:"Photography", place:"Khu dân cư Gò Đen, Bến Lức", year:"2026",
-  text:"Bộ ảnh cho quán cà phê và tiệm bánh Beacon: quầy bar với logo ngọn hải đăng, menu, kệ đĩa than, đồ uống và không gian trang trí Giáng sinh, dùng cho fanpage và nhận diện của quán.", video:{mp4:"",link:""}},
+ {id:"beacon", key:"beacon", cover:3, title:"Beacon Coffee Gò Đen", client:"Beacon Coffee & Bakery", type:"F&B · Ảnh & video", role:"Photography, Videography", place:"Khu dân cư Gò Đen, Bến Lức", year:"2026",
+  text:"Bộ ảnh cho quán cà phê và tiệm bánh Beacon: quầy bar với logo ngọn hải đăng, menu, kệ đĩa than, đồ uống và không gian trang trí Giáng sinh, dùng cho fanpage và nhận diện của quán. Kèm một video dọc giới thiệu quán cho Reels và TikTok.", video:{mp4:"video/beacon.mp4",link:"",vertical:true,poster:"p/beacon-poster.jpg"}},
  {id:"viet-thuong-showroom", key:"vt", title:"Việt Thương Music Showroom", client:"Việt Thương Music", type:"Không gian thương hiệu · Showroom", place:"TP. Hồ Chí Minh", year:"2026",
   text:"Bộ ảnh và video không gian flagship store: mặt tiền, các khu piano, trống, keyboard và guitar, cùng những chi tiết nhận diện Touch to Feel trên từng nhạc cụ.", video:{mp4:"",link:""}},
  {id:"local-pride", key:"sr", title:"SR Celebrating Local Pride 8", client:"Các local brand thời trang", type:"Fashion show", place:"TP. Hồ Chí Minh", year:"",
@@ -434,7 +435,7 @@ renderCats();
 const ROLES=[
  {id:"dop", name:"DOP", text:"Director of Photography: chịu trách nhiệm hình ảnh tổng thể của dự án, dẫn dắt ekip chụp và quay.", items:["hai-muoi-khong-phai","the-verse"]},
  {id:"chup", name:"Chụp ảnh", text:"Các bộ ảnh mình trực tiếp chụp: concert, fashion show, sự kiện doanh nghiệp, thể thao, F&B và tiệc riêng.", items:["welcome-day","the-next","jin","beacon","viet-thuong-showroom","local-pride","golf","genbella","netiq","cau-long","nha-cua-bo","sinh-nhat"]},
- {id:"quay", name:"Quay video", text:"Các dự án mình quay và dựng video recap, video không gian thương hiệu.", items:["the-next","viet-thuong-showroom"]}
+ {id:"quay", name:"Quay video", text:"Các dự án mình quay và dựng video recap, video không gian thương hiệu.", items:["the-next","viet-thuong-showroom","beacon"]}
 ];
 let roleCur=ROLES[0].id;
 function cardHTML(e){
@@ -514,7 +515,7 @@ function renderProject(e){
       <div><span class="label">${esc(e.type)}</span><h1>${esc(e.title)}</h1><p>${esc(e.text)}</p></div>
       <dl class="meta">${rows.map(r=>`<dt class="label">${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>
     </div>
-    ${(e.video.mp4||e.video.link)?`<div class="vframe">${videoHTML(e.video, (e.coverImg||ph[e.cover||0])[0], "Recap · "+e.title)}</div>`:""}
+    ${(e.video.mp4||e.video.link)?`<div class="vframe${e.video.vertical?" tall":""}">${videoHTML(e.video, e.video.poster||(e.coverImg||ph[e.cover||0])[0], "Recap · "+e.title)}</div>`:""}
     <div class="gallery">${ph.map((p,j)=>`<button class="ph" data-i="${j}" aria-label="Xem lớn ảnh ${j+1}"><img src="${p[0]}" width="${p[1]}" height="${p[2]}" alt="${esc(e.title)}, ảnh ${j+1}" loading="${j<6?"eager":"lazy"}" decoding="async"></button>`).join("")}</div>
     <nav class="pn" aria-label="Dự án khác">
       <a href="#${prev.id}"><span class="label">← Dự án trước</span><span class="t">${esc(prev.title)}</span></a>
