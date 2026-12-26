@@ -1,0 +1,108 @@
+
+<div id="fx-grain" aria-hidden="true"></div>
+<div id="fx-hud" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><span class="mid"></span><span class="rec">REC <b id="fx-tc">00:00:00:00</b></span><span class="fr" id="fx-fr">FRAME 0001</span><span class="exif" id="fx-exif"></span></div>
+<div id="fx-prog" aria-hidden="true"></div>
+<div id="fx-shutter" aria-hidden="true"><i></i><i></i><span>CUT</span></div>
+<div id="fx-flash" aria-hidden="true"></div>
+<div id="fx-cur" aria-hidden="true"><div class="ring"><span>XEM</span></div><div class="dot"></div></div>
+<script id="fx-js">
+(()=>{
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE=matchMedia("(pointer:fine)").matches;
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+document.documentElement.classList.add("fx-js");
+
+/* ---------- Hạt phim: tạo một lần ---------- */
+(()=>{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d"),d=x.createImageData(180,180);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
+ x.putImageData(d,0,0);q("#fx-grain").style.backgroundImage=`url(${c.toDataURL()})`;})();
+
+/* ---------- Intro: đếm ngược cuộn phim + màn trập mở ---------- */
+const intro=q("#fx-intro");
+const startHero=()=>{document.body.classList.remove("fx-wait");q(".hero")&&q(".hero").classList.add("fx-in");document.documentElement.classList.add("fx-ready");};
+let seen=false;try{seen=sessionStorage.getItem("fx-intro")==="1";}catch(_){}
+if(!document.documentElement.classList.contains("fx-intro-on")){intro&&intro.remove();startHero();}
+else{
+  document.body.classList.add("fx-wait");
+  let n=3,done=false;const cnt=q("#fx-count");
+  const finish=()=>{if(done)return;done=true;clearInterval(tm);try{sessionStorage.setItem("fx-intro","1");}catch(_){}
+    intro.classList.add("open");startHero();setTimeout(()=>{intro.remove();document.documentElement.classList.remove("fx-intro-on");},950);};
+  const tm=setInterval(()=>{n--;if(n<=0)finish();else cnt.textContent=n;},520);
+  q("#fx-skip").onclick=finish;addEventListener("keydown",e=>{if(e.key==="Escape")finish();},{once:true});
+}
+
+/* ---------- HUD: timecode, thông số, khung hình ---------- */
+const tc=q("#fx-tc"),fr=q("#fx-fr"),ex=q("#fx-exif"),prog=q("#fx-prog");
+const t0=performance.now(),p2=n=>String(n).padStart(2,"0");
+let lastF=-1;
+(function tick(t){const f=Math.floor((t-t0)/40);if(f!==lastF){lastF=f;const s=Math.floor(f/25);tc.textContent=`${p2(Math.floor(s/3600))}:${p2(Math.floor(s/60)%60)}:${p2(s%60)}:${p2(f%25)}`;}requestAnimationFrame(tick);})(t0);
+const EXIF={top:"ISO 800   1/200   f/1.8   35mm",["du-an"]:"ISO 1600   1/250   f/2.8   24-70mm",showreel:"4K 25P   S-LOG3   180°",["hau-truong"]:"ISO 3200   1/125   f/1.4   50mm",["gioi-thieu"]:"ISO 100   1/160   f/4   85mm",kh:"ISO 400   1/320   f/5.6   70-200mm",["lien-he"]:"STBY   READY",project:"ISO 1250   1/250   f/2   RAW"};
+let exCur="";const setEx=k=>{const v=EXIF[k]||EXIF.top;if(v===exCur)return;exCur=v;ex.classList.add("flick");setTimeout(()=>{ex.textContent=v;ex.classList.remove("flick");},140);};
+setEx("top");
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id||(e.target.querySelector("[id]")||{}).id;setEx(id);}}),{rootMargin:"-45% 0px -45% 0px"});
+qa(".hero,#du-an,#showreel,#hau-truong,#gioi-thieu,.clients,#lien-he").forEach(s=>{if(s.classList.contains("hero"))s.id||(s.dataset.k="top");secIO.observe(s);});
+
+/* ---------- Cuộn: tiến độ, khung hình, parallax, tốc độ dải phim ---------- */
+let lastY=scrollY,vel=0;const film=q(".film ul")?q(".film .track"):null;
+const filmAnim=()=>film&&film.getAnimations?film.getAnimations()[0]:null;
+function onScroll(){
+  const H=document.documentElement.scrollHeight-innerHeight,p=H>0?scrollY/H:0;
+  prog.style.transform=`scaleX(${p})`;fr.textContent="FRAME "+String(Math.round(p*2400)+1).padStart(4,"0");
+}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+if(!RM){(function loop(){const y=scrollY;vel+=((y-lastY)-vel)*.2;lastY=y;
+  const a=filmAnim();if(a)a.playbackRate=1+Math.min(6,Math.abs(vel)*.25);
+  qa(".film ul").forEach(u=>u.style.transform=`skewX(${Math.max(-8,Math.min(8,-vel*.15))}deg)`);
+  const hero=q(".hero");if(hero&&y<innerHeight*1.2){const pt=q(".hero .portrait");if(pt)pt.style.translate=`calc(var(--mx,0)*-16px) calc(${y*.14}px + var(--my,0)*-12px)`;
+    const nm=q(".hero .name");if(nm)nm.style.translate=`calc(var(--mx,0)*10px) calc(${-y*.06}px + var(--my,0)*8px)`;}
+  requestAnimationFrame(loop);})();}
+
+/* ---------- Parallax chuột ở hero ---------- */
+if(FINE&&!RM){const hero=q(".hero");hero&&hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();hero.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5)*2);hero.style.setProperty("--my",((e.clientY-r.top)/r.height-.5)*2);});
+  hero&&hero.addEventListener("pointerleave",()=>{hero.style.setProperty("--mx",0);hero.style.setProperty("--my",0);});
+}
+
+/* ---------- Tiêu đề hiện ra + lấy nét ảnh ---------- */
+const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");revIO.unobserve(e.target);}}),{rootMargin:"0px 0px -12% 0px"});
+qa(".head").forEach(h=>revIO.observe(h));
+function scanFocus(root){(root||document).querySelectorAll(".print .im img,.gallery .ph img,.spot .strip img,.bts .ph img").forEach(img=>{if(img.classList.contains("fxf"))return;img.classList.add("fxf");revIO.observe(img);});}
+scanFocus();
+const mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)scanFocus(n);});
+["#rows","#project","#bts","#spot"].forEach(s=>{const el=q(s);el&&mo.observe(el,{childList:true,subtree:true});});
+
+/* ---------- Màn trập khi mở/thoát dự án ---------- */
+const sh=q("#fx-shutter");
+function shutter(fn){if(RM){fn();return;}sh.classList.add("close");setTimeout(()=>{fn();setTimeout(()=>sh.classList.remove("close"),140);},300);}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  const id=decodeURIComponent(a.getAttribute("href").slice(1));const toProj=typeof EVENTS!=="undefined"&&EVENTS.some(x=>x.id===id);const fromProj=q("#project")&&!q("#project").hidden;
+  if(!toProj&&!fromProj)return;e.preventDefault();e.stopPropagation();
+  shutter(()=>{if(location.hash==="#"+id){window.dispatchEvent(new HashChangeEvent("hashchange"));}else location.hash=id;setEx(toProj?"project":"du-an");});},true);
+addEventListener("hashchange",()=>setTimeout(()=>{scanFocus(q("#project"));if(q("#project")&&!q("#project").hidden)setEx("project");},50));
+
+/* ---------- Flash khi xem ảnh lớn ---------- */
+const fl=q("#fx-flash"),flash=()=>{if(RM)return;fl.classList.remove("go");void fl.offsetWidth;fl.classList.add("go");};
+const lb=q("#lb"),lbImg=q("#lbImg");
+lb&&new MutationObserver(()=>{if(!lb.hidden)flash();}).observe(lb,{attributes:true,attributeFilter:["hidden"]});
+lbImg&&new MutationObserver(()=>{if(lb&&!lb.hidden){fl.style.opacity="";fl.classList.remove("go");void fl.offsetWidth;fl.classList.add("go");}}).observe(lbImg,{attributes:true,attributeFilter:["src"]});
+
+/* ---------- Con trỏ khung lấy nét + nút hút ---------- */
+if(FINE){
+  const cur=q("#fx-cur"),ring=cur.querySelector(".ring"),dot=cur.querySelector(".dot"),lab=ring.querySelector("span");
+  document.documentElement.classList.add("fx-cur-on");cur.style.display="block";
+  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+  addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px)`;},{passive:true});
+  (function f(){rx+=(mx-rx)*.2;ry+=(my-ry)*.2;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(f);})();
+  ring.style.left=ring.style.top=dot.style.left=dot.style.top="0";
+  const VIEW=".print,.gallery .ph,.bts .ph,.spot .strip button,.film li,.sdb,.spot .v,[data-play]";
+  addEventListener("pointerover",e=>{const t=e.target;const v=t.closest(VIEW);
+    cur.classList.toggle("view",!!v);cur.classList.toggle("hov",!v&&!!t.closest("a,button,[role=tab],[role=radio]"));
+    lab.textContent=v?(v.matches(".sdb")?"MỞ THẺ":v.matches(".spot .v,[data-play]")?"PLAY":"XEM"):"";});
+  addEventListener("pointerdown",()=>cur.classList.add("down"));addEventListener("pointerup",()=>cur.classList.remove("down"));
+  document.addEventListener("pointerleave",()=>cur.style.opacity=0);document.addEventListener("pointerenter",()=>cur.style.opacity=1);
+  if(!RM)document.addEventListener("pointermove",e=>{const m=e.target.closest(".btn,.social a,.way,.avail");
+    qa(".fx-mag").forEach(x=>{if(x!==m){x.style.translate="";x.classList.remove("fx-mag");}});
+    if(!m)return;const r=m.getBoundingClientRect();m.classList.add("fx-mag");m.style.transition="translate .2s";
+    m.style.translate=`${(e.clientX-r.left-r.width/2)*.22}px ${(e.clientY-r.top-r.height/2)*.3}px`;},{passive:true});
+}
+})();
+</script>

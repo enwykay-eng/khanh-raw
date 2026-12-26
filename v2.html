@@ -271,8 +271,116 @@ a{color:inherit}
 .lb .ctl{display:flex;gap:8px}
 .lb .btn{padding:12px 18px}
 </style>
+<style id="fx-css">
+/* ===== VFX lớp điện ảnh ===== */
+@property --fxr{syntax:"<length>";inherits:false;initial-value:0px}
+@property --fxa{syntax:"<angle>";inherits:false;initial-value:0deg}
+#fx-intro{position:fixed;inset:0;z-index:200;display:none;place-items:center;background:#0b0a0a;--fxr:0px;
+  -webkit-mask:radial-gradient(circle at 50% 50%,transparent var(--fxr),#000 calc(var(--fxr) + 1px));
+          mask:radial-gradient(circle at 50% 50%,transparent var(--fxr),#000 calc(var(--fxr) + 1px))}
+html.fx-intro-on #fx-intro{display:grid}
+html.fx-intro-on body{overflow:hidden}
+#fx-intro.open{animation:fxIris .9s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes fxIris{to{--fxr:150vmax}}
+#fx-intro .leader{position:relative;width:min(62vmin,460px);aspect-ratio:1;display:grid;place-items:center}
+#fx-intro .leader::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(239,233,225,.16) var(--fxa),transparent 0);animation:fxSweep .5s linear infinite}
+@keyframes fxSweep{from{--fxa:0deg}to{--fxa:360deg}}
+#fx-intro svg{position:absolute;inset:-12%;width:124%;height:124%;fill:none;stroke:rgba(239,233,225,.55);stroke-width:1.2}
+#fx-intro b{position:relative;font:900 clamp(120px,24vmin,220px)/1 var(--sans);color:#efe9e1;letter-spacing:-.06em}
+#fx-intro .cap{position:absolute;left:0;right:0;bottom:max(28px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 28px;font:700 11px var(--sans);letter-spacing:.24em;color:rgba(239,233,225,.6)}
+#fx-intro .cap i{font-style:normal;color:#ff3b30}
+#fx-skip{position:absolute;right:24px;top:24px;background:none;border:1px solid rgba(239,233,225,.35);color:#efe9e1;font:600 13px var(--sans);padding:8px 16px;border-radius:999px;cursor:pointer}
+#fx-skip:hover{background:#efe9e1;color:#000}
+body.fx-wait{overflow:hidden}
+body.fx-wait .ribbon .draw{animation-play-state:paused}
+/* chữ tên vào khung có lệch màu RGB */
+.fx-in .name>span:not(.raw){animation:fxRise 1.1s cubic-bezier(.2,.8,.2,1) both}
+.fx-in .name>span:nth-child(2){animation-delay:.08s}
+.fx-in .name .raw{animation:fxRaw 1.2s .35s cubic-bezier(.2,.8,.2,1) both}
+.fx-in .portrait{animation:fxPortrait 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fxRise{0%{opacity:0;transform:translateY(40%);text-shadow:12px 0 rgba(255,0,64,.85),-12px 0 rgba(0,224,255,.85);filter:blur(6px)}60%{opacity:1;text-shadow:3px 0 rgba(255,0,64,.6),-3px 0 rgba(0,224,255,.6);filter:blur(0)}100%{transform:none;text-shadow:none}}
+@keyframes fxRaw{0%{opacity:0;clip-path:inset(0 100% 0 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes fxPortrait{0%{opacity:0;transform:scale(1.06);filter:blur(14px) saturate(0)}100%{opacity:1;transform:none;filter:none}}
+
+/* hạt phim */
+#fx-grain{position:fixed;inset:-60px;z-index:120;pointer-events:none;opacity:.075;background-size:180px 180px;animation:fxGrain .5s steps(5) infinite}
+@keyframes fxGrain{0%{transform:translate(0,0)}20%{transform:translate(-31px,17px)}40%{transform:translate(23px,-41px)}60%{transform:translate(-47px,-9px)}80%{transform:translate(11px,37px)}100%{transform:translate(0,0)}}
+
+/* HUD máy quay */
+#fx-hud{position:fixed;inset:0;z-index:110;pointer-events:none;font:700 11px/1 var(--sans);letter-spacing:.14em;color:rgba(239,233,225,.72);mix-blend-mode:difference}
+#fx-hud i{position:absolute;width:22px;height:22px;border-color:rgba(255,255,255,.55);border-style:solid;border-width:0}
+#fx-hud .tl{left:16px;top:78px;border-left-width:1.5px;border-top-width:1.5px}
+#fx-hud .tr{right:16px;top:78px;border-right-width:1.5px;border-top-width:1.5px}
+#fx-hud .bl{left:16px;bottom:16px;border-left-width:1.5px;border-bottom-width:1.5px}
+#fx-hud .br{right:16px;bottom:16px;border-right-width:1.5px;border-bottom-width:1.5px}
+#fx-hud .rec{position:absolute;left:48px;bottom:22px;display:flex;align-items:center;gap:8px}
+#fx-hud .rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff3b30;animation:fxBlink 1.2s steps(2,start) infinite}
+@keyframes fxBlink{to{visibility:hidden}}
+#fx-hud .rec b{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+#fx-hud .exif{position:absolute;right:48px;bottom:22px;font-variant-numeric:tabular-nums;white-space:pre;transition:opacity .15s}
+#fx-hud .exif.flick{opacity:.15}
+#fx-hud .fr{position:absolute;right:48px;top:84px;font-variant-numeric:tabular-nums}
+#fx-hud .mid{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;opacity:.35}
+#fx-hud .mid::before,#fx-hud .mid::after{content:"";position:absolute;background:#fff}
+#fx-hud .mid::before{left:8px;top:0;width:1.5px;height:18px}
+#fx-hud .mid::after{top:8px;left:0;height:1.5px;width:18px}
+@media (max-width:900px){#fx-hud{display:none}}
+
+/* thanh tiến độ ghi hình */
+#fx-prog{position:fixed;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:#ff3b30;z-index:111;pointer-events:none}
+
+/* màn trập chuyển trang */
+#fx-shutter{position:fixed;inset:0;z-index:150;pointer-events:none}
+#fx-shutter i{position:absolute;left:0;right:0;height:50.5%;background:#000;transition:transform .26s cubic-bezier(.7,0,.3,1)}
+#fx-shutter i:first-of-type{top:0;transform:translateY(-101%);border-bottom:2px solid #c8161d}
+#fx-shutter i:last-of-type{bottom:0;transform:translateY(101%);border-top:2px solid #c8161d}
+#fx-shutter.close i{transform:none}
+#fx-shutter span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 13px var(--sans);letter-spacing:.4em;color:#c8161d;opacity:0;transition:opacity .12s}
+#fx-shutter.close span{opacity:1;transition-delay:.18s}
+
+/* đèn flash */
+#fx-flash{position:fixed;inset:0;z-index:160;background:#fff;opacity:0;pointer-events:none}
+#fx-flash.go{animation:fxFlash .45s ease-out}
+@keyframes fxFlash{0%{opacity:.85}100%{opacity:0}}
+
+/* con trỏ khung lấy nét */
+#fx-cur{position:fixed;left:0;top:0;z-index:300;pointer-events:none;display:none;mix-blend-mode:difference}
+#fx-cur .dot{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}
+#fx-cur .ring{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid rgba(255,255,255,.8);border-radius:50%;transition:width .25s,height .25s,margin .25s,border-radius .25s,border-color .25s,background .25s}
+#fx-cur .ring span{position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);font:800 10px var(--sans);letter-spacing:.2em;color:#fff;white-space:nowrap;opacity:0;transition:opacity .2s}
+#fx-cur.hov .ring{width:56px;height:56px;margin:-28px 0 0 -28px}
+#fx-cur.view .ring{width:78px;height:58px;margin:-29px 0 0 -39px;border-radius:0;border-color:transparent;
+  background:linear-gradient(#fff,#fff) 0 0/14px 2px,linear-gradient(#fff,#fff) 0 0/2px 14px,linear-gradient(#fff,#fff) 100% 0/14px 2px,linear-gradient(#fff,#fff) 100% 0/2px 14px,
+             linear-gradient(#fff,#fff) 0 100%/14px 2px,linear-gradient(#fff,#fff) 0 100%/2px 14px,linear-gradient(#fff,#fff) 100% 100%/14px 2px,linear-gradient(#fff,#fff) 100% 100%/2px 14px;background-repeat:no-repeat}
+#fx-cur.view .ring span{opacity:1}
+#fx-cur.down .ring{transform:scale(.85)}
+@media (pointer:fine){html.fx-cur-on,html.fx-cur-on a,html.fx-cur-on button,html.fx-cur-on [role=tab]{cursor:none}html.fx-cur-on video,html.fx-cur-on input{cursor:auto}}
+
+/* tiêu đề hiện ra khi cuộn tới */
+.fx-js .head h2{clip-path:inset(0 0 100% 0);transform:translateY(24px);transition:clip-path 1s cubic-bezier(.7,0,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
+.fx-js .head h2 .deco{clip-path:inset(0 100% 0 0);transition:clip-path 1.4s .25s cubic-bezier(.6,0,.2,1)}
+.fx-js .head.in h2{clip-path:inset(-60% -20% -20% -20%);transform:none}
+.fx-js .head.in h2 .deco{clip-path:inset(-20% -10% -20% -10%)}
+/* lấy nét từ mờ sang rõ */
+.fx-js .fxf{filter:blur(10px) saturate(.4);transform:scale(1.05);transition:filter .9s cubic-bezier(.2,.8,.2,1),transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.fx-js .fxf.in{filter:none;transform:none}
+/* lệch màu khi rê vào ảnh */
+.print:hover .im img,.gallery .ph:hover img,.film li:hover img{filter:drop-shadow(3px 0 0 rgba(255,0,64,.55)) drop-shadow(-3px 0 0 rgba(0,224,255,.5))}
+.film ul{transition:transform .2s}
+@media (prefers-reduced-motion:reduce){#fx-grain{animation:none}.fx-js .head h2,.fx-js .head h2 .deco,.fx-js .fxf{clip-path:none!important;filter:none!important;transform:none!important}}
+</style>
+<script>(function(){try{var h=decodeURIComponent(location.hash.slice(1)),sec=["","top","du-an","showreel","hau-truong","gioi-thieu","lien-he"];
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&sessionStorage.getItem("fx-intro")!=="1"&&sec.indexOf(h)>-1)document.documentElement.classList.add("fx-intro-on");}catch(e){}})();</script>
 </head>
 <body>
+<div id="fx-intro" aria-hidden="true">
+  <div class="leader">
+    <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="96"/><circle cx="120" cy="120" r="80" stroke-dasharray="2 6"/><line x1="120" y1="0" x2="120" y2="240"/><line x1="0" y1="120" x2="240" y2="120"/></svg>
+    <b id="fx-count">3</b>
+  </div>
+  <div class="cap"><span>KHÁNH NGUYỄN RAW</span><span><i>●</i> REEL 2026</span></div>
+  <button type="button" id="fx-skip">Bỏ qua</button>
+</div>
 
 <nav class="nav" aria-label="Điều hướng">
   <div class="wrap">
@@ -647,5 +755,114 @@ document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",(
   const done=()=>{b.textContent="Đã sao chép";setTimeout(()=>b.textContent=l,1600);};
   try{navigator.clipboard.writeText(el.textContent).then(done,()=>{b.textContent="Nhấn Ctrl+C";});}catch(_){b.textContent="Nhấn Ctrl+C";}}));
 </script>
+
+<div id="fx-grain" aria-hidden="true"></div>
+<div id="fx-hud" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><span class="mid"></span><span class="rec">REC <b id="fx-tc">00:00:00:00</b></span><span class="fr" id="fx-fr">FRAME 0001</span><span class="exif" id="fx-exif"></span></div>
+<div id="fx-prog" aria-hidden="true"></div>
+<div id="fx-shutter" aria-hidden="true"><i></i><i></i><span>CUT</span></div>
+<div id="fx-flash" aria-hidden="true"></div>
+<div id="fx-cur" aria-hidden="true"><div class="ring"><span>XEM</span></div><div class="dot"></div></div>
+<script id="fx-js">
+(()=>{
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const FINE=matchMedia("(pointer:fine)").matches;
+const q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+document.documentElement.classList.add("fx-js");
+
+/* ---------- Hạt phim: tạo một lần ---------- */
+(()=>{const c=document.createElement("canvas");c.width=c.height=180;const x=c.getContext("2d"),d=x.createImageData(180,180);
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}
+ x.putImageData(d,0,0);q("#fx-grain").style.backgroundImage=`url(${c.toDataURL()})`;})();
+
+/* ---------- Intro: đếm ngược cuộn phim + màn trập mở ---------- */
+const intro=q("#fx-intro");
+const startHero=()=>{document.body.classList.remove("fx-wait");q(".hero")&&q(".hero").classList.add("fx-in");document.documentElement.classList.add("fx-ready");};
+let seen=false;try{seen=sessionStorage.getItem("fx-intro")==="1";}catch(_){}
+if(!document.documentElement.classList.contains("fx-intro-on")){intro&&intro.remove();startHero();}
+else{
+  document.body.classList.add("fx-wait");
+  let n=3,done=false;const cnt=q("#fx-count");
+  const finish=()=>{if(done)return;done=true;clearInterval(tm);try{sessionStorage.setItem("fx-intro","1");}catch(_){}
+    intro.classList.add("open");startHero();setTimeout(()=>{intro.remove();document.documentElement.classList.remove("fx-intro-on");},950);};
+  const tm=setInterval(()=>{n--;if(n<=0)finish();else cnt.textContent=n;},520);
+  q("#fx-skip").onclick=finish;addEventListener("keydown",e=>{if(e.key==="Escape")finish();},{once:true});
+}
+
+/* ---------- HUD: timecode, thông số, khung hình ---------- */
+const tc=q("#fx-tc"),fr=q("#fx-fr"),ex=q("#fx-exif"),prog=q("#fx-prog");
+const t0=performance.now(),p2=n=>String(n).padStart(2,"0");
+let lastF=-1;
+(function tick(t){const f=Math.floor((t-t0)/40);if(f!==lastF){lastF=f;const s=Math.floor(f/25);tc.textContent=`${p2(Math.floor(s/3600))}:${p2(Math.floor(s/60)%60)}:${p2(s%60)}:${p2(f%25)}`;}requestAnimationFrame(tick);})(t0);
+const EXIF={top:"ISO 800   1/200   f/1.8   35mm",["du-an"]:"ISO 1600   1/250   f/2.8   24-70mm",showreel:"4K 25P   S-LOG3   180°",["hau-truong"]:"ISO 3200   1/125   f/1.4   50mm",["gioi-thieu"]:"ISO 100   1/160   f/4   85mm",kh:"ISO 400   1/320   f/5.6   70-200mm",["lien-he"]:"STBY   READY",project:"ISO 1250   1/250   f/2   RAW"};
+let exCur="";const setEx=k=>{const v=EXIF[k]||EXIF.top;if(v===exCur)return;exCur=v;ex.classList.add("flick");setTimeout(()=>{ex.textContent=v;ex.classList.remove("flick");},140);};
+setEx("top");
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const id=e.target.id||(e.target.querySelector("[id]")||{}).id;setEx(id);}}),{rootMargin:"-45% 0px -45% 0px"});
+qa(".hero,#du-an,#showreel,#hau-truong,#gioi-thieu,.clients,#lien-he").forEach(s=>{if(s.classList.contains("hero"))s.id||(s.dataset.k="top");secIO.observe(s);});
+
+/* ---------- Cuộn: tiến độ, khung hình, parallax, tốc độ dải phim ---------- */
+let lastY=scrollY,vel=0;const film=q(".film ul")?q(".film .track"):null;
+const filmAnim=()=>film&&film.getAnimations?film.getAnimations()[0]:null;
+function onScroll(){
+  const H=document.documentElement.scrollHeight-innerHeight,p=H>0?scrollY/H:0;
+  prog.style.transform=`scaleX(${p})`;fr.textContent="FRAME "+String(Math.round(p*2400)+1).padStart(4,"0");
+}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+if(!RM){(function loop(){const y=scrollY;vel+=((y-lastY)-vel)*.2;lastY=y;
+  const a=filmAnim();if(a)a.playbackRate=1+Math.min(6,Math.abs(vel)*.25);
+  qa(".film ul").forEach(u=>u.style.transform=`skewX(${Math.max(-8,Math.min(8,-vel*.15))}deg)`);
+  const hero=q(".hero");if(hero&&y<innerHeight*1.2){const pt=q(".hero .portrait");if(pt)pt.style.translate=`calc(var(--mx,0)*-16px) calc(${y*.14}px + var(--my,0)*-12px)`;
+    const nm=q(".hero .name");if(nm)nm.style.translate=`calc(var(--mx,0)*10px) calc(${-y*.06}px + var(--my,0)*8px)`;}
+  requestAnimationFrame(loop);})();}
+
+/* ---------- Parallax chuột ở hero ---------- */
+if(FINE&&!RM){const hero=q(".hero");hero&&hero.addEventListener("pointermove",e=>{const r=hero.getBoundingClientRect();hero.style.setProperty("--mx",((e.clientX-r.left)/r.width-.5)*2);hero.style.setProperty("--my",((e.clientY-r.top)/r.height-.5)*2);});
+  hero&&hero.addEventListener("pointerleave",()=>{hero.style.setProperty("--mx",0);hero.style.setProperty("--my",0);});
+}
+
+/* ---------- Tiêu đề hiện ra + lấy nét ảnh ---------- */
+const revIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");revIO.unobserve(e.target);}}),{rootMargin:"0px 0px -12% 0px"});
+qa(".head").forEach(h=>revIO.observe(h));
+function scanFocus(root){(root||document).querySelectorAll(".print .im img,.gallery .ph img,.spot .strip img,.bts .ph img").forEach(img=>{if(img.classList.contains("fxf"))return;img.classList.add("fxf");revIO.observe(img);});}
+scanFocus();
+const mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)scanFocus(n);});
+["#rows","#project","#bts","#spot"].forEach(s=>{const el=q(s);el&&mo.observe(el,{childList:true,subtree:true});});
+
+/* ---------- Màn trập khi mở/thoát dự án ---------- */
+const sh=q("#fx-shutter");
+function shutter(fn){if(RM){fn();return;}sh.classList.add("close");setTimeout(()=>{fn();setTimeout(()=>sh.classList.remove("close"),140);},300);}
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  const id=decodeURIComponent(a.getAttribute("href").slice(1));const toProj=typeof EVENTS!=="undefined"&&EVENTS.some(x=>x.id===id);const fromProj=q("#project")&&!q("#project").hidden;
+  if(!toProj&&!fromProj)return;e.preventDefault();e.stopPropagation();
+  shutter(()=>{if(location.hash==="#"+id){window.dispatchEvent(new HashChangeEvent("hashchange"));}else location.hash=id;setEx(toProj?"project":"du-an");});},true);
+addEventListener("hashchange",()=>setTimeout(()=>{scanFocus(q("#project"));if(q("#project")&&!q("#project").hidden)setEx("project");},50));
+
+/* ---------- Flash khi xem ảnh lớn ---------- */
+const fl=q("#fx-flash"),flash=()=>{if(RM)return;fl.classList.remove("go");void fl.offsetWidth;fl.classList.add("go");};
+const lb=q("#lb"),lbImg=q("#lbImg");
+lb&&new MutationObserver(()=>{if(!lb.hidden)flash();}).observe(lb,{attributes:true,attributeFilter:["hidden"]});
+lbImg&&new MutationObserver(()=>{if(lb&&!lb.hidden){fl.style.opacity="";fl.classList.remove("go");void fl.offsetWidth;fl.classList.add("go");}}).observe(lbImg,{attributes:true,attributeFilter:["src"]});
+
+/* ---------- Con trỏ khung lấy nét + nút hút ---------- */
+if(FINE){
+  const cur=q("#fx-cur"),ring=cur.querySelector(".ring"),dot=cur.querySelector(".dot"),lab=ring.querySelector("span");
+  document.documentElement.classList.add("fx-cur-on");cur.style.display="block";
+  let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+  addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px)`;},{passive:true});
+  (function f(){rx+=(mx-rx)*.2;ry+=(my-ry)*.2;ring.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(f);})();
+  ring.style.left=ring.style.top=dot.style.left=dot.style.top="0";
+  const VIEW=".print,.gallery .ph,.bts .ph,.spot .strip button,.film li,.sdb,.spot .v,[data-play]";
+  addEventListener("pointerover",e=>{const t=e.target;const v=t.closest(VIEW);
+    cur.classList.toggle("view",!!v);cur.classList.toggle("hov",!v&&!!t.closest("a,button,[role=tab],[role=radio]"));
+    lab.textContent=v?(v.matches(".sdb")?"MỞ THẺ":v.matches(".spot .v,[data-play]")?"PLAY":"XEM"):"";});
+  addEventListener("pointerdown",()=>cur.classList.add("down"));addEventListener("pointerup",()=>cur.classList.remove("down"));
+  document.addEventListener("pointerleave",()=>cur.style.opacity=0);document.addEventListener("pointerenter",()=>cur.style.opacity=1);
+  if(!RM)document.addEventListener("pointermove",e=>{const m=e.target.closest(".btn,.social a,.way,.avail");
+    qa(".fx-mag").forEach(x=>{if(x!==m){x.style.translate="";x.classList.remove("fx-mag");}});
+    if(!m)return;const r=m.getBoundingClientRect();m.classList.add("fx-mag");m.style.transition="translate .2s";
+    m.style.translate=`${(e.clientX-r.left-r.width/2)*.22}px ${(e.clientY-r.top-r.height/2)*.3}px`;},{passive:true});
+}
+})();
+</script>
+
 </body>
 </html>
